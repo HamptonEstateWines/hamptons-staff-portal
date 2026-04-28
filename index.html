@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hamptons Estate — Staff Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green-900: #1B4332;
+    --green-800: #2D6A4F;
+    --green-700: #40916C;
+    --green-600: #52B788;
+    --green-100: #D8F3DC;
+    --green-50:  #F0FBF3;
+    --amber-700: #7A5200;
+    --amber-100: #FFF3CD;
+    --blue-700:  #185FA5;
+    --blue-100:  #E6F1FB;
+    --sidebar-w: 220px;
+    --header-h:  56px;
+    --bg:        #F7F5F0;
+    --surface:   #FFFFFF;
+    --border:    rgba(0,0,0,0.08);
+    --border-md: rgba(0,0,0,0.13);
+    --text:      #1A1A18;
+    --muted:     #6B6B62;
+    --hint:      #9E9E94;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:      #141412;
+      --surface: #1E1E1B;
+      --border:  rgba(255,255,255,0.07);
+      --border-md: rgba(255,255,255,0.13);
+      --text:    #EDEDE8;
+      --muted:   #9E9E94;
+      --hint:    #6B6B62;
+      --green-50: #0D2318;
+      --green-100: #1B4332;
+      --blue-100: #0C2A42;
+      --amber-100: #2D2000;
+    }
+  }
+
+  html, body { height: 100%; font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.6; }
+
+  /* ── Layout ── */
+  .layout { display: flex; height: 100vh; overflow: hidden; }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: var(--sidebar-w);
+    flex-shrink: 0;
+    background: var(--green-900);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .sidebar-brand {
+    padding: 20px 16px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .brand-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: -0.3px;
+    line-height: 1.2;
+  }
+  .brand-sub {
+    font-size: 11px;
+    color: rgba(255,255,255,0.45);
+    margin-top: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  .sidebar-search {
+    padding: 12px 12px 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .sidebar-search input {
+    width: 100%;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 6px 10px 6px 28px;
+    font-size: 12px;
+    color: #fff;
+    outline: none;
+    font-family: inherit;
+  }
+  .sidebar-search input::placeholder { color: rgba(255,255,255,0.35); }
+  .sidebar-search input:focus { border-color: var(--green-600); background: rgba(255,255,255,0.12); }
+  .search-wrap { position: relative; }
+  .search-ico { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); font-size: 13px; color: rgba(255,255,255,0.35); pointer-events: none; }
+
+  .sidebar-nav { flex: 1; overflow-y: auto; padding: 8px 0; }
+  .sidebar-nav::-webkit-scrollbar { width: 3px; }
+  .sidebar-nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 2px; }
+
+  .nav-section-label {
+    font-size: 9.5px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 12px 16px 4px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 16px;
+    font-size: 13px;
+    font-weight: 400;
+    color: rgba(255,255,255,0.6);
+    cursor: pointer;
+    border-radius: 0;
+    transition: background 0.12s, color 0.12s;
+    border-left: 2px solid transparent;
+    user-select: none;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.9); }
+  .nav-item.active { background: rgba(255,255,255,0.1); color: #fff; border-left-color: var(--green-600); font-weight: 500; }
+  .nav-icon { font-size: 14px; width: 18px; text-align: center; flex-shrink: 0; }
+  .nav-count { margin-left: auto; font-size: 10px; background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.5); padding: 1px 6px; border-radius: 10px; font-family: 'DM Mono', monospace; }
+
+  .sidebar-footer {
+    padding: 12px 16px;
+    border-top: 1px solid rgba(255,255,255,0.07);
+    font-size: 11px;
+    color: rgba(255,255,255,0.25);
+  }
+
+  /* ── Main ── */
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100vh; overflow: hidden; }
+
+  .topbar {
+    height: var(--header-h);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .topbar-title { font-size: 16px; font-weight: 600; color: var(--text); }
+  .topbar-sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .topbar-badge { margin-left: auto; font-size: 11px; background: var(--green-50); color: var(--green-800); padding: 3px 10px; border-radius: 20px; font-weight: 500; border: 1px solid var(--green-100); }
+
+  .content-area { flex: 1; overflow-y: auto; padding: 24px; }
+  .content-area::-webkit-scrollbar { width: 5px; }
+  .content-area::-webkit-scrollbar-thumb { background: var(--border-md); border-radius: 3px; }
+
+  /* ── Cards & Grids ── */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    transition: border-color 0.15s;
+  }
+  .card:hover { border-color: var(--border-md); }
+  .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .card-name { font-size: 14px; font-weight: 600; color: var(--text); }
+  .card-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .badge { font-size: 10.5px; padding: 2px 8px; border-radius: 20px; font-weight: 500; white-space: nowrap; flex-shrink: 0; }
+  .badge-green { background: var(--green-50); color: var(--green-800); border: 1px solid var(--green-100); }
+  .badge-blue  { background: var(--blue-100); color: var(--blue-700); }
+  .badge-amber { background: var(--amber-100); color: var(--amber-700); }
+  .badge-gray  { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+
+  .info-row { display: flex; align-items: baseline; gap: 6px; margin-top: 4px; font-size: 12px; }
+  .info-label { min-width: 46px; color: var(--hint); flex-shrink: 0; font-size: 11px; }
+  .info-val { color: var(--text); }
+  a.info-link { color: var(--blue-700); text-decoration: none; font-size: 11px; }
+  a.info-link:hover { text-decoration: underline; }
+
+  .note-box {
+    background: #FFFBF0;
+    border: 1px solid #E8D99A;
+    border-radius: 7px;
+    padding: 7px 10px;
+    margin-top: 9px;
+    font-size: 11.5px;
+    color: #6B5800;
+    line-height: 1.55;
+  }
+  @media (prefers-color-scheme: dark) {
+    .note-box { background: #2A2100; border-color: #5A4700; color: #C8A600; }
+  }
+
+  /* ── Table ── */
+  .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.7px; padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--bg); }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: var(--bg); }
+  .dist-pill { display: inline-block; padding: 2px 9px; border-radius: 20px; font-size: 11.5px; font-weight: 500; }
+
+  /* ── Systems ── */
+  .sys-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+  .sys-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px; display: flex; align-items: center; gap: 12px; transition: border-color 0.15s; }
+  .sys-card:hover { border-color: var(--border-md); }
+  .sys-icon { width: 38px; height: 38px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; background: var(--bg); }
+  .sys-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .sys-desc { font-size: 11px; color: var(--muted); margin-top: 1px; line-height: 1.4; }
+  .sys-link { font-size: 11px; color: var(--blue-700); text-decoration: none; display: block; margin-top: 4px; }
+  .sys-link:hover { text-decoration: underline; }
+
+  /* ── Schedule ── */
+  .sched-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+  .day-col { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .day-head { font-size: 11px; font-weight: 600; color: var(--green-800); text-transform: uppercase; letter-spacing: 0.6px; padding: 8px 10px; background: var(--green-50); border-bottom: 1px solid var(--border); }
+  .day-task { font-size: 10.5px; color: var(--muted); padding: 4px 10px; border-bottom: 1px solid var(--border); line-height: 1.35; }
+  .day-task:last-child { border-bottom: none; }
+  .day-task.order { color: var(--green-800); font-weight: 600; background: var(--green-50); }
+  .day-task.deliver { color: var(--amber-700); font-weight: 600; background: var(--amber-100); }
+
+  /* ── Contacts ── */
+  .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--green-100); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: var(--green-800); flex-shrink: 0; }
+
+  /* ── Search results ── */
+  .section-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin: 20px 0 10px; }
+  .section-label:first-child { margin-top: 0; }
+  .no-results { text-align: center; padding: 60px 20px; color: var(--muted); font-size: 14px; }
+
+  /* ── Search highlight ── */
+  mark { background: #FEF08A; color: #713F12; border-radius: 2px; padding: 0 1px; }
+  @media (prefers-color-scheme: dark) { mark { background: #713F12; color: #FEF08A; } }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-name">Hamptons Estate</div>
+      <div class="brand-sub">Staff Portal</div>
+    </div>
+    <div class="sidebar-search">
+      <div class="search-wrap">
+        <span class="search-ico">🔍</span>
+        <input id="globalSearch" type="text" placeholder="Search everything…" oninput="handleSearch()">
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Overview</div>
+      <div class="nav-item active" data-tab="dashboard" onclick="switchTab(this,'dashboard')">
+        <span class="nav-icon">🏠</span> Dashboard
+      </div>
+
+      <div class="nav-section-label">Operations</div>
+      <div class="nav-item" data-tab="schedule" onclick="switchTab(this,'schedule')">
+        <span class="nav-icon">📅</span> Weekly Schedule
+      </div>
+      <div class="nav-item" data-tab="contacts" onclick="switchTab(this,'contacts')">
+        <span class="nav-icon">👤</span> Key Contacts
+      </div>
+
+      <div class="nav-section-label">Procurement</div>
+      <div class="nav-item" data-tab="suppliers" onclick="switchTab(this,'suppliers')">
+        <span class="nav-icon">📦</span> Suppliers
+        <span class="nav-count">21</span>
+      </div>
+      <div class="nav-item" data-tab="linen" onclick="switchTab(this,'linen')">
+        <span class="nav-icon">🛏️</span> Linen & Laundry
+      </div>
+
+      <div class="nav-section-label">Guests</div>
+      <div class="nav-item" data-tab="tours" onclick="switchTab(this,'tours')">
+        <span class="nav-icon">🚌</span> Tour Groups
+        <span class="nav-count">16</span>
+      </div>
+      <div class="nav-item" data-tab="accommodation" onclick="switchTab(this,'accommodation')">
+        <span class="nav-icon">🏡</span> Local Accommodation
+        <span class="nav-count">20</span>
+      </div>
+
+      <div class="nav-section-label">Systems</div>
+      <div class="nav-item" data-tab="systems" onclick="switchTab(this,'systems')">
+        <span class="nav-icon">💻</span> Systems & Logins
+        <span class="nav-count">14</span>
+      </div>
+      <div class="nav-item" data-tab="events" onclick="switchTab(this,'events')">
+        <span class="nav-icon">🎉</span> Events & Weddings
+      </div>
+      <div class="nav-item" data-tab="finance" onclick="switchTab(this,'finance')">
+        <span class="nav-icon">💰</span> Finance & Accounts
+      </div>
+    </nav>
+    <div class="sidebar-footer">Last updated April 2025</div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title" id="topbarTitle">Dashboard</div>
+        <div class="topbar-sub" id="topbarSub">Welcome to the Hamptons Estate staff portal</div>
+      </div>
+      <div class="topbar-badge" id="topbarBadge" style="display:none"></div>
+    </div>
+    <div class="content-area" id="contentArea"></div>
+  </div>
+</div>
+
+<script>
+const D = {
+  suppliers: [
+    { name:"Sunstate Liquor", cat:"Alcohol", rep:"Ajay (owner)", phone:"", email:"", link:"https://sunstateliquor.store.unleashedsoftware.com/login", note:"Order online early in the week. Delivery on Thursday. See LastPass for login." },
+    { name:"Witches Winery / Hamptons Wines", cat:"Wine", rep:"Amy", phone:"", email:"operations@witchesfalls.com.au", link:"https://docs.google.com/spreadsheets/d/1M4sNw3BdGRzaV9teg-k4QKyDyaUncowfnQDgUOphgMA/edit", note:"Fill in spreadsheet, cut and paste into email to Amy. Their wine maker also makes the Hamptons label wines. Order early in week, delivery Thursday." },
+    { name:"Reward Hospitality", cat:"Consumables", rep:"", phone:"", email:"", link:"https://www.rewardhospitality.com.au/", note:"Bar, rooms & restaurant consumables. Order early in week — arrives Friday on the back deck." },
+    { name:"Koch & Co", cat:"Candle Sand", rep:"", phone:"", email:"", link:"https://www.koch.com.au/login", note:"Crystal Natural Candle Sand Wax White Bulk Bucket (10kg) — under $100 including delivery." },
+    { name:"Coles", cat:"Soft Drink", rep:"", phone:"", email:"", link:"https://auth.colesgroupprofile.com.au/login", note:"Bar soft drink & breakfast basket inclusions (yoghurt & juices). Alternate with Woolworths depending on specials that week." },
+    { name:"Woolworths", cat:"Soft Drink", rep:"", phone:"", email:"", link:"https://www.woolworths.com.au/", note:"See Coles notes. Create an account — Leica's account has been used." },
+    { name:"Cocktail Candy", cat:"Dried Fruits", rep:"", phone:"", email:"", link:"https://cocktailcandy.com.au/", note:"Bulk dried limes & orange for bar — much cheaper than cutting up fresh fruit. Limited margarita salt available — mostly use table salt." },
+    { name:"K Mart", cat:"Stationery", rep:"", phone:"", email:"", link:"https://www.kmart.com.au/", note:"Best for A4 paper & stationery. Will deliver." },
+    { name:"Spotlight", cat:"Candles & Tea Lights", rep:"", phone:"", email:"", link:"https://www.spotlightstores.com/", note:"Best for cheap candles & tea lights. Mainly using candle sand now." },
+    { name:"Big W", cat:"Glassware", rep:"", phone:"", email:"", link:"https://www.bigw.com.au/", note:"Cheapest champagne flutes." },
+    { name:"Vacuu Spares", cat:"Vacuum Bags", rep:"", phone:"", email:"", link:"https://vacuumspares.com.au/", note:"Check hobbit room (under the stairs in the restaurant) before re-ordering — there are a heap stored there." },
+    { name:"Temu", cat:"General / Events", rep:"", phone:"", email:"", link:"https://www.temu.com/", note:"Anything cheap needed for weddings, rooms, restaurant & events. Use Leica's account. Check stock first. Quality can be poor — use Confetti Couture for confetti." },
+    { name:"Confetti Couture", cat:"Confetti", rep:"", phone:"", email:"", link:"https://confetticouture.com.au/", note:"Confetti is expensive — this is the cheapest quality option. Temu confetti is terrible." },
+    { name:"IKEA", cat:"Glasses & Candles", rep:"", phone:"", email:"", link:"https://www.ikea.com/au/", note:"Cheapest water glasses. Also good for tealight & proper candles. Check delivery fee — sometimes cheaper to visit in person." },
+    { name:"Mosaic Linen (Phil)", cat:"Linen", rep:"Phil", phone:"0412 205 831", email:"", link:"", note:"TEXT ONLY — he only likes texts. We own the white linen table cloths & all sheets. Phil cleans and delivers back Thursday & Sunday. White linen napkins for weddings & events — Phil owns these, order with at least 1 week notice." },
+    { name:"Ex-Hotel Linen", cat:"Sheets / Towels / Tablecloths", rep:"Unknown", phone:"0414 853 214", email:"", link:"", note:"Unit 4 / 2 Transport Place, Molendinar. Best to call or text then pick up. Only get 'unmarked' linen — though marked linen is sometimes sold too. Opening hours approx 7am–3pm each day." },
+    { name:"PFD Food Services", cat:"Food — General", rep:"", phone:"", email:"", link:"https://shop.pfdfoods.com.au/login", username:"Jimmy1", note:"Order by 6pm the day before for next-day delivery. Login: Jimmy1 — see LastPass for password." },
+    { name:"Reward Hospitality", cat:"Consumables", rep:"", phone:"", email:"info@hamptonestatewines.com.au", link:"https://www.rewardhospitality.com.au", username:"info@hamptonestatewines.com.au", note:"Order early in week — arrives Friday on the back deck. Login: info@hamptonestatewines.com.au — see LastPass for password." },
+    { name:"Hinterland Meats", cat:"Food — Meat", rep:"", phone:"(07) 5578 3116", email:"", link:"", note:"Order 24 hours prior (Wednesday) for Thursday delivery. Text orders to 0467 968 213 — email is not monitored." },
+    { name:"Joseph the Greengrocer", cat:"Food — Produce", rep:"Joseph", phone:"(07) 5545 0700", email:"", link:"", note:"Text your order — he'll send a reminder on Sundays. Goes to markets and delivers Monday & Thursday. He gave us his card to text orders directly." },
+    { name:"Bidfood", cat:"Food — General", rep:"", phone:"", email:"info@hamptonestatewines.com.au", link:"https://www.bidfood.com.au/", username:"info@hamptonestatewines.com.au", note:"Order by 6pm for next-day delivery. Delivery Monday to Saturday. Linked to Hamptons mobile: 0482 170 577. Login: info@hamptonestatewines.com.au — see LastPass for password." },
+  ],
+  tours: [
+    { name:"The Vino Bus", email:"bookings@thevinobus.com.au", phone:"0456 998 466", contact:"Barry or Kaz" },
+    { name:"Flamingo Tours", email:"info@flamingotours.com.au", phone:"0419 710 583", contact:"Barry or Kaz" },
+    { name:"Cork and Fork", email:"tours@corknforktours.com", phone:"0415 454 313", contact:"Barry or Kaz" },
+    { name:"Pineapple Tours", email:"bookings@pineappletours.com.au", phone:"0466 331 232", contact:"India Pete & Mint" },
+    { name:"Tash Maree Travel", email:"info@tashmareetravel.com", phone:"04322 877 262", contact:"Carol Baker / Tash Maree" },
+    { name:"Tipsy Tours", email:"contact@tipsytours.com.au", phone:"0487 888 874", contact:"Eryn" },
+    { name:"Kiff and Culture Operations", email:"operations@kiffandculture.com.au", phone:"0756 482 567", contact:"" },
+    { name:"Tic Tac Tours", email:"info@tictactours.com.au", phone:"0412 133 142", contact:"" },
+    { name:"Coastal Spirit Tours", email:"coastalspirittours@gmail.com", phone:"0403 742 027", contact:"" },
+    { name:"Brisbane Winery Tours", email:"info@brisbanewinerytours.com.au", phone:"0428 161 662", contact:"" },
+    { name:"Little Limo Co.", email:"info@littlelimoco.com", phone:"0468 541 891", contact:"" },
+    { name:"Keys to the Coast", email:"tina@keytothecoast.au", phone:"07 5504 5166", contact:"Tina" },
+    { name:"Mt Tamborine Transfers", email:"mttamborinetransfers@outlook.com.au", phone:"0456 769 566", contact:"Paul" },
+    { name:"Eco Tours", email:"ghariss@gmail.com", phone:"0490 018 801", contact:"" },
+    { name:"Paw & Sip", email:"", phone:"", contact:"" },
+    { name:"Urban Legends Tour Co.", email:"Jared@urbanlegendstourco.com", phone:"0434 363 911", contact:"Jared Malcolm" },
+    { name:"Ray Beaman / Beaman's Bus Services", email:"info@beamansbusservices.com", phone:"", contact:"Ray" },
+  ],
+  accommodation: [
+    { name:"The Polish Place", dist:1.2, link:"https://www.polishplace.com.au/" },
+    { name:"Camelot", dist:1.3, link:"https://www.tamborineaccommodation.com.au/" },
+    { name:"The Tamborine", dist:1.5, link:"https://www.thetamborine.com.au/" },
+    { name:"Escarpment Retreat & Day Spa", dist:1.6, link:"https://www.escarpment.com.au/" },
+    { name:"The Gamekeepers Spa Cottage", dist:1.8, link:"https://www.booking.com" },
+    { name:"The Castle on Tamborine", dist:1.8, link:"https://thecastleontamborine.com.au/accommodation/" },
+    { name:"Witches Falls Cottages", dist:3.0, link:"https://www.witchesfallscottages.com.au/" },
+    { name:"Mason Winery", dist:3.4, link:"https://www.masonwines.com.au/about-1" },
+    { name:"Kidd Street Cottages", dist:4.6, link:"https://kiddstreetcottages.com.au/" },
+    { name:"Bank House", dist:4.7, link:"http://bankhouseontamborinemountain.com/" },
+    { name:"Mt Tamborine Stonehaven Guest House", dist:5.0, link:"https://www.stonehavenmanor.com.au/" },
+    { name:"Tall Trees Mountain Retreat", dist:5.3, link:"https://www.talltreesmotel.com.au/" },
+    { name:"Pethers Rainforest Retreat", dist:5.4, link:"https://pethers.com.au/" },
+    { name:"Curtis Cottage", dist:5.5, link:"https://curtiscottage.com.au/" },
+    { name:"Gallery Walk Chalets", dist:6.1, link:"https://www.booking.com" },
+    { name:"Mountain Sanctuary B&B", dist:6.4, link:"https://www.mountainsanctuary.com.au/" },
+    { name:"Songbirds Retreat", dist:6.8, link:"https://www.songbirds.com.au/" },
+    { name:"The Cottages on Mount Tamborine", dist:6.8, link:"https://thecottages.com.au/" },
+    { name:"Tamborine Mountain B&B", dist:6.9, link:"https://www.tmbb.com.au/" },
+    { name:"Avocado Sunset B&B", dist:8.0, link:"https://www.avocadosunset.com.au/" },
+  ],
+  systems: [
+    { name:"EPOS Now", desc:"Restaurant guest ordering & bar service", link:"https://login.eposnowhq.com/login", icon:"🍽️", tag:"Restaurant" },
+    { name:"Little Hotelier", desc:"Cottage accommodation management", link:"https://www.littlehotelier.com/login/", icon:"🏡", tag:"Accommodation" },
+    { name:"Booking.com Admin", desc:"Most bookings come through here", link:"https://account.booking.com/sign-in", icon:"📅", tag:"Distribution" },
+    { name:"AirBnB", desc:"Some bookings come through here", link:"https://www.airbnb.com.au/login", icon:"🏠", tag:"Distribution" },
+    { name:"MYOB", desc:"Accounts & invoicing", link:"https://www.myob.com/au/", icon:"📒", tag:"Finance" },
+    { name:"Deputy", desc:"Timesheets, rostering & shift notes", link:"", icon:"👥", tag:"HR" },
+    { name:"NAB Banking", desc:"Pay run bank payments", link:"https://www.nab.com.au/", icon:"🏦", tag:"Finance" },
+    { name:"LastPass", desc:"All system login credentials stored here — check this first", link:"", icon:"🔐", tag:"Security" },
+    { name:"Sunstate Liquor Portal", desc:"Alcohol ordering portal", link:"https://sunstateliquor.store.unleashedsoftware.com/login", icon:"🍾", tag:"Ordering" },
+    { name:"Reward Hospitality", desc:"Consumables ordering", link:"https://www.rewardhospitality.com.au/", icon:"📦", tag:"Ordering" },
+    { name:"Accounts Spreadsheet", desc:"Note invoices, spending & allocation for Lynda", link:"https://docs.google.com/spreadsheets/d/1qlDTwiMwerCZTIfLMy3tK3wxTDf0KVV7E-BaBooIfsk/edit", icon:"📊", tag:"Finance" },
+    { name:"Tour Group Invoicing", desc:"Invoice tour groups weekly — fill relevant tab, email Lynda", link:"https://docs.google.com/spreadsheets/d/1R9QjpGFgN8N4C11svvSEw23uT4y8lKSIl-1I1zD40ws/edit", icon:"🚌", tag:"Tours" },
+    { name:"Pay Run Spreadsheet", desc:"Approve Deputy → calculate → enter MYOB → pay through NAB", link:"https://docs.google.com/spreadsheets/d/1di63U6-VR-GkMCfyB2_XyJxY0ndsaG5cPRxg6wg9QoI/edit", icon:"💰", tag:"Finance" },
+    { name:"Wine Order Spreadsheet", desc:"Witches Winery / Hamptons label wine orders", link:"https://docs.google.com/spreadsheets/d/1M4sNw3BdGRzaV9teg-k4QKyDyaUncowfnQDgUOphgMA/edit", icon:"🍷", tag:"Ordering" },
+  ],
+  contacts: [
+    { name:"Lynda", role:"Accounts", phone:"0419 710 010", email:"accounts@hamptonestatewines.com.au", note:"Accounts, pays, HR questions. Send spending tab updates so she can reconcile." },
+    { name:"Phil (Mosaic Linen)", role:"Linen Supplier", phone:"0412 205 831", email:"", note:"TEXT ONLY. Delivers & picks up linen Thursday & Sunday. Wedding napkins need at least 1 week notice." },
+    { name:"Sue & Errol", role:"Neighbours", phone:"0421 668 648", email:"", note:"Live across the road. Will help in case of emergency — they know the property well." },
+    { name:"Amy", role:"Wine Orders — Witches Winery", phone:"", email:"operations@witchesfalls.com.au", note:"Use the Google spreadsheet to place wine orders, then paste into email to Amy. Order early in week for Thursday delivery." },
+    { name:"Paul", role:"Mt Tamborine Transfers", phone:"0456 769 566", email:"mttamborinetransfers@outlook.com.au", note:"Guest transport to/from the mountain." },
+    { name:"Ajay", role:"Sunstate Liquor (owner)", phone:"", email:"", note:"Alcohol orders — order online early in week for Thursday delivery." },
+  ],
+  schedule: {
+    Mon:["Check phone messages","Emails","Prepare for check-ins","Notify housekeeping — special requests","Deputy timesheet approvals","Rostering (2–4 weeks ahead)","ORDER: Sunstate Liquor — alcohol","ORDER: Wine — email Amy","ORDER: Reward Hospitality consumables","ORDER: Coles / Woolworths","Ice","Toilets","BBQ ready for cottage guests","Gas for cottages","Dirty linen in linen room","Wine bar ready for service"],
+    Tue:["Check phone messages","Emails","Prepare for check-ins","Notify housekeeping — special requests","Adjust rostering if needed","Check Tipsy Spreadsheet","Ice","Toilets","BBQ ready for cottage guests","Wine bar ready for service"],
+    Wed:["Check phone messages","Emails","Prepare for check-ins","Notify housekeeping — special requests","Load pays into MYOB","Let Lynda know pays are ready","Check VINO spreadsheet (incl. meal orders for weekend)","Lawns mowed","Ice","Toilets","BBQ ready for cottage guests","Hedging","Wine bar ready for service"],
+    Thu:["Check phone messages","Emails","Prepare for check-ins","Notify housekeeping — special requests","Lynda to process pays in bank","Tour group invoicing","Prepare restaurant table map","DELIVERY: Sunstate Liquor alcohol","DELIVERY: Wine from Amy","Phil picks up & drops off linen","Ice","Toilets","BBQ ready for cottage guests","Set restaurant for Fri / Sat / Sun","Whisky bar ready for service","Wine bar ready for service"],
+    Fri:["Check phone messages","Emails","Prepare for check-ins","Notify housekeeping — special requests","Deputy shift notes (next 3 days)","DELIVERY: Reward Hospitality (back deck)","Phil linen delivers","Ice","Toilets","BBQ ready for cottage guests","Whisky bar ready for service","Wine bar ready for service"],
+    Sat:["Check phone messages","Emails","Prepare for check-ins","Notify housekeeping — special requests","BDOs due to kitchen 2 weeks prior","Ice","Toilets","BBQ ready for cottage guests","Dirty linen in linen room","Whisky bar ready for service","Wine bar ready for service","Green mowed if event on"],
+    Sun:["Check phone messages","Emails","Prepare for check-ins","Notify housekeeping — special requests","Phil picks up & drops off linen","Ice","Toilets","BBQ ready for cottage guests","Whisky bar ready for service","Wine bar ready for service"],
+  }
+};
+
+const tabMeta = {
+  dashboard:     { title:"Dashboard", sub:"Overview of the Hamptons Estate staff portal" },
+  schedule:      { title:"Weekly Schedule", sub:"Day-by-day recurring tasks and ordering calendar" },
+  contacts:      { title:"Key Contacts", sub:"Essential people to know" },
+  suppliers:     { title:"Suppliers", sub:"All suppliers with ordering notes and login links" },
+  linen:         { title:"Linen & Laundry", sub:"Phil's linen service — schedule and notes" },
+  tours:         { title:"Tour Groups", sub:"All tour company contacts" },
+  accommodation: { title:"Local Accommodation", sub:"Nearby properties sorted by distance from Hamptons" },
+  systems:       { title:"Systems & Logins", sub:"All platforms and portals — see LastPass for credentials" },
+  events:        { title:"Events & Weddings", sub:"BDO links, tracking and workflow notes" },
+  finance:       { title:"Finance & Accounts", sub:"Pay runs, invoicing and accounts contact" },
+};
+
+let currentTab = 'dashboard';
+
+function switchTab(el, tab) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  el.classList.add('active');
+  currentTab = tab;
+  document.getElementById('globalSearch').value = '';
+  render(tab, '');
+}
+
+function handleSearch() {
+  const q = document.getElementById('globalSearch').value.trim();
+  if (q) {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    renderSearch(q);
+  } else {
+    render(currentTab, '');
+  }
+}
+
+function hl(str, q) {
+  if (!q) return str;
+  const re = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')', 'gi');
+  return String(str).replace(re, '<mark>$1</mark>');
+}
+
+function matches(str, q) { return String(str).toLowerCase().includes(q.toLowerCase()); }
+
+function setTopbar(title, sub, badge) {
+  document.getElementById('topbarTitle').textContent = title;
+  document.getElementById('topbarSub').textContent = sub;
+  const b = document.getElementById('topbarBadge');
+  if (badge) { b.textContent = badge; b.style.display = ''; }
+  else b.style.display = 'none';
+}
+
+function render(tab, q) {
+  const meta = tabMeta[tab] || tabMeta.dashboard;
+  setTopbar(meta.title, meta.sub, null);
+  const ca = document.getElementById('contentArea');
+
+  if (tab === 'dashboard') { ca.innerHTML = renderDashboard(); return; }
+  if (tab === 'suppliers')  { ca.innerHTML = renderSuppliers(D.suppliers, q); return; }
+  if (tab === 'tours')      { ca.innerHTML = renderTours(D.tours, q); return; }
+  if (tab === 'accommodation') { ca.innerHTML = renderAccom(D.accommodation, q); return; }
+  if (tab === 'systems')    { ca.innerHTML = renderSystems(D.systems, q); return; }
+  if (tab === 'contacts')   { ca.innerHTML = renderContacts(D.contacts, q); return; }
+  if (tab === 'schedule')   { ca.innerHTML = renderSchedule(); return; }
+  if (tab === 'linen')      { ca.innerHTML = renderLinen(); return; }
+  if (tab === 'events')     { ca.innerHTML = renderEvents(); return; }
+  if (tab === 'finance')    { ca.innerHTML = renderFinance(); return; }
+}
+
+function renderSearch(q) {
+  setTopbar('Search results', `Showing results for "${q}"`, null);
+  const ca = document.getElementById('contentArea');
+  let html = '';
+  const sup = D.suppliers.filter(s => [s.name,s.cat,s.rep,s.email,s.note].some(f=>matches(f,q)));
+  const tur = D.tours.filter(t => [t.name,t.email,t.phone,t.contact].some(f=>matches(f,q)));
+  const acc = D.accommodation.filter(a => matches(a.name,q));
+  const sys = D.systems.filter(s => [s.name,s.desc,s.tag].some(f=>matches(f,q)));
+  const con = D.contacts.filter(c => [c.name,c.role,c.phone,c.email,c.note].some(f=>matches(f,q)));
+  const total = sup.length+tur.length+acc.length+sys.length+con.length;
+  if (!total) { ca.innerHTML = '<div class="no-results">No results found for "'+q+'"</div>'; return; }
+  setTopbar('Search results', `${total} result${total!==1?'s':''} for "${q}"`, null);
+  if (sup.length) html += `<div class="section-label">Suppliers (${sup.length})</div>${renderSuppliers(sup,q)}`;
+  if (tur.length) html += `<div class="section-label">Tour Groups (${tur.length})</div>${renderTours(tur,q)}`;
+  if (acc.length) html += `<div class="section-label">Accommodation (${acc.length})</div>${renderAccom(acc,q)}`;
+  if (sys.length) html += `<div class="section-label">Systems (${sys.length})</div>${renderSystems(sys,q)}`;
+  if (con.length) html += `<div class="section-label">Key Contacts (${con.length})</div>${renderContacts(con,q)}`;
+  ca.innerHTML = html;
+}
+
+function renderDashboard() {
+  return `
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:24px">
+    ${[
+      ['📦','Suppliers','21 active','suppliers'],
+      ['🚌','Tour Groups','16 companies','tours'],
+      ['🏡','Accommodation','20 nearby','accommodation'],
+      ['💻','Systems','14 platforms','systems'],
+      ['👤','Key Contacts','6 contacts','contacts'],
+      ['📅','Schedule','7-day tasks','schedule'],
+    ].map(([ico,name,sub,tab])=>`
+      <div class="card" style="cursor:pointer;text-align:center" onclick="switchTabByName('${tab}')">
+        <div style="font-size:28px;margin-bottom:6px">${ico}</div>
+        <div style="font-size:13px;font-weight:600;color:var(--text)">${name}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">${sub}</div>
+      </div>`).join('')}
+  </div>
+
+  <div style="margin-bottom:12px;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px">Quick reminders</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px">
+    <div class="card">
+      <div class="card-name" style="margin-bottom:8px">📋 Ordering days</div>
+      <div class="info-row"><span class="info-label">Monday</span><span class="info-val">Sunstate Liquor, Wine (Amy), Reward, Coles/Woolworths, Joseph (produce)</span></div>
+      <div class="info-row"><span class="info-label">Wed 6pm</span><span class="info-val">Hinterland Meats (for Thursday delivery)</span></div>
+      <div class="info-row"><span class="info-label">Daily 6pm</span><span class="info-val">PFD Foods & Bidfood (next-day delivery Mon–Sat)</span></div>
+      <div class="info-row"><span class="info-label">Thursday</span><span class="info-val">Most deliveries arrive — Sunstate, wine, Hinterland Meats, Joseph</span></div>
+      <div class="info-row"><span class="info-label">Friday</span><span class="info-val">Reward Hospitality delivers to back deck</span></div>
+    </div>
+    <div class="card">
+      <div class="card-name" style="margin-bottom:8px">💰 Pay run flow</div>
+      <div class="info-row"><span class="info-label">Monday</span><span class="info-val">Deputy timesheet approvals</span></div>
+      <div class="info-row"><span class="info-label">Wednesday</span><span class="info-val">Load pays into MYOB, notify Lynda</span></div>
+      <div class="info-row"><span class="info-label">Thursday</span><span class="info-val">Lynda processes bank payments</span></div>
+    </div>
+    <div class="card">
+      <div class="card-name" style="margin-bottom:8px">🔐 Logins</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px">All system credentials are stored in <strong style="color:var(--text)">LastPass</strong>. Always check there first before asking for passwords.</div>
+    </div>
+    <div class="card">
+      <div class="card-name" style="margin-bottom:8px">🎉 Events / BDOs</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px">BDOs must be given to the kitchen <strong style="color:var(--text)">at least 2 weeks prior</strong> to any event to allow ordering & kitchen prep.</div>
+    </div>
+  </div>`;
+}
+
+function switchTabByName(tab) {
+  const el = document.querySelector(`[data-tab="${tab}"]`);
+  if (el) { document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active')); el.classList.add('active'); }
+  currentTab = tab;
+  render(tab, '');
+}
+
+function renderSuppliers(list, q='') {
+  if (!list.length) return '<div class="no-results">No suppliers found.</div>';
+  return `<div class="card-grid">${list.map(s=>`
+    <div class="card">
+      <div class="card-top">
+        <div>
+          <div class="card-name">${hl(s.name,q)}</div>
+          <div class="card-sub">${hl(s.cat,q)}</div>
+        </div>
+        <span class="badge badge-green">${s.cat}</span>
+      </div>
+      ${s.rep?`<div class="info-row"><span class="info-label">Rep</span><span class="info-val">${hl(s.rep,q)}</span></div>`:''}
+      ${s.phone?`<div class="info-row"><span class="info-label">Phone</span><a href="tel:${s.phone}" class="info-link">${s.phone}</a></div>`:''}
+      ${s.email?`<div class="info-row"><span class="info-label">Email</span><a href="mailto:${s.email}" class="info-link">${hl(s.email,q)}</a></div>`:''}
+      ${s.link?`<div class="info-row"><span class="info-label">Portal</span><a href="${s.link}" target="_blank" class="info-link">Open login ↗</a></div>`:''}
+      ${s.username?`<div class="info-row"><span class="info-label">Username</span><span class="info-val" style="font-family:'DM Mono',monospace;font-size:11px">${hl(s.username,q)}</span></div>`:''}
+      ${s.link?`<div class="info-row"><span class="info-label">Password</span><span class="info-val" style="font-size:11px;color:var(--muted)">See LastPass</span></div>`:''}
+      ${s.note?`<div class="note-box">${hl(s.note,q)}</div>`:''}
+    </div>`).join('')}</div>`;
+}
+
+function renderTours(list, q='') {
+  if (!list.length) return '<div class="no-results">No tour groups found.</div>';
+  return `<div class="card-grid">${list.map(t=>`
+    <div class="card">
+      <div class="card-top">
+        <div>
+          <div class="card-name">${hl(t.name,q)}</div>
+          ${t.contact?`<div class="card-sub">Contact: ${hl(t.contact,q)}</div>`:''}
+        </div>
+        <span class="badge badge-blue">Tour</span>
+      </div>
+      ${t.phone?`<div class="info-row"><span class="info-label">Phone</span><a href="tel:${t.phone}" class="info-link">${t.phone}</a></div>`:''}
+      ${t.email?`<div class="info-row"><span class="info-label">Email</span><a href="mailto:${t.email}" class="info-link">${hl(t.email,q)}</a></div>`:''}
+    </div>`).join('')}</div>`;
+}
+
+function distStyle(d) {
+  if (d<=2) return 'background:var(--green-50);color:var(--green-800)';
+  if (d<=5) return 'background:var(--amber-100);color:var(--amber-700)';
+  return 'background:var(--bg);color:var(--muted)';
+}
+
+function renderAccom(list, q='') {
+  if (!list.length) return '<div class="no-results">No accommodation found.</div>';
+  return `
+  <div style="margin-bottom:12px;font-size:12px;color:var(--muted)">
+    <span style="display:inline-block;padding:2px 8px;border-radius:20px;background:var(--green-50);color:var(--green-800);font-size:11px;margin-right:8px">● Under 2km</span>
+    <span style="display:inline-block;padding:2px 8px;border-radius:20px;background:var(--amber-100);color:var(--amber-700);font-size:11px;margin-right:8px">● 2–5km</span>
+    <span style="display:inline-block;padding:2px 8px;border-radius:20px;background:var(--bg);color:var(--muted);font-size:11px;border:1px solid var(--border)">● 5km+</span>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Property</th><th>Distance</th><th>Website</th></tr></thead>
+    <tbody>${list.map(a=>`
+      <tr>
+        <td style="font-weight:500">${hl(a.name,q)}</td>
+        <td><span class="dist-pill" style="${distStyle(a.dist)}">${a.dist}km</span></td>
+        <td><a href="${a.link}" target="_blank" class="info-link">Visit site ↗</a></td>
+      </tr>`).join('')}
+    </tbody>
+  </table></div>`;
+}
+
+function renderSystems(list, q='') {
+  if (!list.length) return '<div class="no-results">No systems found.</div>';
+  const tagClass = {Restaurant:'badge-green',Finance:'badge-amber',HR:'badge-blue',Distribution:'badge-gray',Accommodation:'badge-green',Security:'badge-amber',Events:'badge-blue',Tours:'badge-blue',Ordering:'badge-green'};
+  return `<div class="sys-grid">${list.map(s=>`
+    <div class="sys-card">
+      <div class="sys-icon">${s.icon}</div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <div class="sys-name">${hl(s.name,q)}</div>
+          <span class="badge ${tagClass[s.tag]||'badge-gray'}">${s.tag}</span>
+        </div>
+        <div class="sys-desc">${hl(s.desc,q)}</div>
+        ${s.link?`<a href="${s.link}" target="_blank" class="sys-link">Open portal ↗</a>`:`<span class="sys-desc" style="display:block;margin-top:3px">See LastPass for login</span>`}
+      </div>
+    </div>`).join('')}</div>`;
+}
+
+function renderContacts(list, q='') {
+  if (!list.length) return '<div class="no-results">No contacts found.</div>';
+  return `<div class="card-grid">${list.map(c=>{
+    const initials = c.name.split(' ').map(w=>w[0]).slice(0,2).join('');
+    return `<div class="card">
+      <div class="card-top">
+        <div>
+          <div class="card-name">${hl(c.name,q)}</div>
+          <div class="card-sub">${hl(c.role,q)}</div>
+        </div>
+        <div class="avatar">${initials}</div>
+      </div>
+      ${c.phone?`<div class="info-row"><span class="info-label">Phone</span><a href="tel:${c.phone}" class="info-link">${c.phone}</a></div>`:''}
+      ${c.email?`<div class="info-row"><span class="info-label">Email</span><a href="mailto:${c.email}" class="info-link">${hl(c.email,q)}</a></div>`:''}
+      ${c.note?`<div class="note-box">${hl(c.note,q)}</div>`:''}
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function renderSchedule() {
+  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  return `<div class="sched-grid">${days.map(d=>{
+    return `<div class="day-col">
+      <div class="day-head">${d}</div>
+      ${D.schedule[d].map(t=>{
+        const cls = t.startsWith('ORDER')? 'order' : t.startsWith('DELIVERY')? 'deliver' : '';
+        return `<div class="day-task ${cls}">${t}</div>`;
+      }).join('')}
+    </div>`;
+  }).join('')}</div>
+  <div style="margin-top:14px;font-size:11px;color:var(--muted)">
+    <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:var(--green-50);color:var(--green-800);margin-right:8px">ORDER tasks</span>
+    <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:var(--amber-100);color:var(--amber-700)">DELIVERY days</span>
+  </div>`;
+}
+
+function renderLinen() {
+  return `
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-name" style="margin-bottom:10px">Phil — Mosaic Linen</div>
+      <div class="info-row"><span class="info-label">Phone</span><a href="tel:0412205831" class="info-link">0412 205 831</a></div>
+      <div class="info-row"><span class="info-label">Contact</span><span class="info-val">TEXT ONLY — Phil prefers texts</span></div>
+      <div class="note-box">We own the white linen table cloths & all the sheets. Phil cleans and delivers back Thursday & Sunday. White linen napkins for weddings & events are Phil's — order with at least <strong>1 week notice</strong>.</div>
+    </div>
+    <div class="card">
+      <div class="card-name" style="margin-bottom:10px">Weekly linen schedule</div>
+      <div class="info-row"><span class="info-label">Monday</span><span class="info-val">Dirty linen placed in linen room</span></div>
+      <div class="info-row"><span class="info-label">Thursday</span><span class="info-val">Phil picks up & drops off clean linen</span></div>
+      <div class="info-row"><span class="info-label">Friday</span><span class="info-val">Phil delivers linen</span></div>
+      <div class="info-row"><span class="info-label">Saturday</span><span class="info-val">Dirty linen placed in linen room</span></div>
+      <div class="info-row"><span class="info-label">Sunday</span><span class="info-val">Phil picks up & drops off clean linen</span></div>
+    </div>
+    <div class="card">
+      <div class="card-name" style="margin-bottom:10px">Ex-Hotel Linen (backup / bulk)</div>
+      <div class="info-row"><span class="info-label">Phone</span><a href="tel:0414853214" class="info-link">0414 853 214</a></div>
+      <div class="info-row"><span class="info-label">Address</span><span class="info-val">Unit 4 / 2 Transport Place, Molendinar</span></div>
+      <div class="note-box">Call or text with what you need then pick up. Get 'unmarked' linen where possible (marked linen is sometimes available). Hours: approx 7am–3pm daily.</div>
+    </div>
+  </div>`;
+}
+
+function renderEvents() {
+  return `
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-name" style="margin-bottom:8px">🎉 Event BDO</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.5">For anything bigger than a lunch booking but smaller than a wedding. At initial booking: copy to a new tab, start to complete & post to calendar. Print a copy for setup & service on delivery day.</div>
+      <a href="https://docs.google.com/spreadsheets/d/1Oe69wcMohM34uOmA7vjcBlGO0d75i_3wYsA81CGF3OU/edit" target="_blank" class="info-link">Open Event BDO ↗</a>
+    </div>
+    <div class="card">
+      <div class="card-name" style="margin-bottom:8px">💍 Wedding BDO</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.5">Start at initial booking stage. Copy entire spreadsheet to new Google file. Copy front page to calendar. Keep updated. Print meals tab 2 weeks prior. Print remaining pages a few days before wedding.</div>
+      <a href="https://docs.google.com/spreadsheets/d/1ryGmVLdSV5G2-Ghuur9QdFN25W8-zNiJHvoRVANJWoM/edit" target="_blank" class="info-link">Open Wedding BDO ↗</a>
+    </div>
+    <div class="card">
+      <div class="card-name" style="margin-bottom:8px">📋 Wedding & Event Tracking</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.5">Tracking spreadsheet for meeting timelines & payment invoicing.</div>
+      <a href="https://drive.google.com/drive/folders/1B9ddU_zCsgttECbHNuosnLinISM-Oy5K" target="_blank" class="info-link">Open tracking folder ↗</a>
+    </div>
+    <div class="card">
+      <div class="card-name" style="margin-bottom:8px">⏰ Kitchen BDO reminder</div>
+      <div class="note-box">BDOs must be given to the kitchen <strong>at least 2 weeks prior</strong> to any event to allow ordering & kitchen prep.</div>
+    </div>
+  </div>`;
+}
+
+function renderFinance() {
+  return `
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-name" style="margin-bottom:8px">👤 Lynda — Accounts</div>
+      <div class="info-row"><span class="info-label">Phone</span><a href="tel:0419710010" class="info-link">0419 710 010</a></div>
+      <div class="info-row"><span class="info-label">Email</span><a href="mailto:accounts@hamptonestatewines.com.au" class="info-link">accounts@hamptonestatewines.com.au</a></div>
+      <div class="note-box">Contact for accounts, pays, and HR questions. Always update the spending tab so she can reconcile correctly.</div>
+    </div>
+    <div class="card">
+      <div class="card-name" style="margin-bottom:8px">💰 Pay run process</div>
+      <div class="info-row"><span class="info-label">Step 1</span><span class="info-val">Approve timesheets in Deputy</span></div>
+      <div class="info-row"><span class="info-label">Step 2</span><span class="info-val">Calculate on spreadsheet</span></div>
+      <div class="info-row"><span class="info-label">Step 3</span><span class="info-val">Enter into MYOB</span></div>
+      <div class="info-row"><span class="info-label">Step 4</span><span class="info-val">Pay through NAB</span></div>
+      <a href="https://docs.google.com/spreadsheets/d/1di63U6-VR-GkMCfyB2_XyJxY0ndsaG5cPRxg6wg9QoI/edit" target="_blank" class="info-link" style="display:block;margin-top:10px">Open pay run spreadsheet ↗</a>
+    </div>
+    <div class="card">
+      <div class="card-name" style="margin-bottom:8px">📊 Accounts spreadsheet</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.5">Note any invoice issues, spending & what it was for so Lynda can allocate during reconciliation (use the spending tab).</div>
+      <a href="https://docs.google.com/spreadsheets/d/1qlDTwiMwerCZTIfLMy3tK3wxTDf0KVV7E-BaBooIfsk/edit" target="_blank" class="info-link">Open accounts spreadsheet ↗</a>
+    </div>
+    <div class="card">
+      <div class="card-name" style="margin-bottom:8px">🚌 Tour group invoicing</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.5">Invoice tour groups at least once a week. Fill in the relevant tour company tab and email to Lynda — she generates the invoice. Don't let it build up or they won't pay.</div>
+      <a href="https://docs.google.com/spreadsheets/d/1R9QjpGFgN8N4C11svvSEw23uT4y8lKSIl-1I1zD40ws/edit" target="_blank" class="info-link">Open tour invoicing spreadsheet ↗</a>
+    </div>
+  </div>`;
+}
+
+// Init
+render('dashboard', '');
+</script>
+</body>
+</html>
